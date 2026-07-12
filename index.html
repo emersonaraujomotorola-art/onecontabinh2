@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriverFinance - Contabilidade para Motoristas</title>
+    <style>
+        :root {
+            --bg-principal: #0f172a;
+            --bg-card: #1e293b;
+            --texto-principal: #f8fafc;
+            --texto-secundario: #94a3b8;
+            --verde-ganho: #10b981;
+            --vermelho-gasto: #ef4444;
+            --azul-tempo: #3b82f6;
+            --botao-pausa: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-principal);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--verde-ganho);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--texto-secundario);
+            margin-top: 5px;
+        }
+
+        /* Grid de Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-titulo {
+            font-size: 0.9rem;
+            color: var(--texto-secundario);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card-valor {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .ganho { color: var(--verde-ganho); }
+        .gasto { color: var(--vermelho-gasto); }
+        .saldo { color: #ffffff; }
+
+        /* Seção do Cronômetro */
+        .tempo-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .cronometro {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--azul-tempo);
+            margin: 10px 0;
+            font-family: monospace;
+        }
+
+        .btn-tempo {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #fff;
+        }
+
+        .btn-pausa { background-color: var(--botao-pausa); }
+        .btn-pausa:hover { background-color: #d97706; }
+        .btn-play { background-color: var(--verde-ganho); }
+        .btn-play:hover { background-color: #059669; }
+
+        /* Formulários e Histórico */
+        .conteudo-inferior {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .conteudo-inferior {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .secao-form {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .secao-form h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--texto-secundario);
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background-color: var(--bg-principal);
+            color: white;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--azul-tempo);
+        }
+
+        .btn-adicionar {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--azul-tempo);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-adicionar:hover {
+            background-color: #2563eb;
+        }
+
+        /* Histórico */
+        .historico-card {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow-x: auto;
+        }
+
+        .historico-card h3 {
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: var(--texto-secundario);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>DriverFinance</h1>
+            <p>Controle financeiro inteligente para motoristas de aplicativo</p>
+        </header>
+
+        <!-- Dashboard superior -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-titulo">Ganhos de Hoje</div>
+                <div class="card-valor ganho" id="txt-ganhos">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <div class="card-titulo">Gastos de Hoje</div>
+                <div class="card-valor gasto" id="txt-gastos">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <div class="card-titulo">Saldo Líquido</div>
+                <div class="card-valor saldo" id="txt-saldo">R$ 0,00</div>
+            </div>
+            <div class="card tempo-card">
+                <div class="card-titulo" style="margin-bottom: 0;">Tempo Online</div>
+                <div class="cronometro" id="cronometro">00:00:00</div>
+                <button class="btn-tempo btn-pausa" id="btn-status" onclick="alternarCronometro()">Pausar</button>
+            </div>
+        </div>
+
+        <!-- Área operacional -->
+        <div class="conteudo-inferior">
+            <!-- Formulário de Lançamento -->
+            <div class="secao-form">
+                <h3>Novo Lançamento</h3>
+                <form id="form-financeiro" onsubmit="adicionarLancamento(event)">
+                    <div class="form-group">
+                        <label for="tipo">Tipo</label>
+                        <select id="tipo" required>
+                            <option value="ganho">Ganho (Corrida / Gorjeta)</option>
+                            <option value="gasto">Gasto (Combustível / Alimentação / Outros)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="descricao">Descrição</label>
+                        <input type="text" id="descricao" placeholder="Ex: Viagem Uber, Posto Shell" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="valor">Valor (R$)</label>
+                        <input type="number" step="0.01" id="valor" placeholder="0,00" required>
+                    </div>
+                    <button type="submit" class="btn-adicionar">Confirmar Lançamento</button>
+                </form>
+            </div>
+
+            <!-- Histórico de Atividades -->
+            <div class="historico-card">
+                <h3>Histórico do Dia</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-historico">
+                        <!-- Itens adicionados dinamicamente via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis de Estado Financeiro
+        let totalGanhos = 0;
+        let totalGastos = 0;
+
+        // Variáveis do Cronômetro
+        let segundos = 0;
+        let minutos = 0;
+        let horas = 0;
+        let intervalo;
+        let cronometroRodando = true;
+
+        // Inicializa o cronômetro ao carregar a página
+        if (cronometroRodando) {
+            intervalo = setInterval(atualizarCronometro, 1000);
+        }
+
+        function atualizarCronometro() {
+            segundos++;
+            if (segundos >= 60) {
+                segundos = 0;
+                minutos++;
+                if (minutos >= 60) {
+                    minutos = 0;
+                    horas++;
+                }
+            }
+            
+            // Formatação com dois dígitos
+            let h = horas < 10 ? "0" + horas : horas;
+            let m = minutos < 10 ? "0" + minutos : minutos;
+            let s = segundos < 10 ? "0" + segundos : segundos;
+            
+            document.getElementById("cronometro").innerText = `${h}:${m}:${s}`;
+        }
+
+        function alternarCronometro() {
+            const btn = document.getElementById("btn-status");
+            if (cronometroRodando) {
+                clearInterval(intervalo);
+                btn.innerText = "Iniciar Horário";
+                btn.className = "btn-tempo btn-play";
+                cronometroRodando = false;
+            } else {
+                intervalo = setInterval(atualizarCronometro, 1000);
+                btn.innerText = "Pausar";
+                btn.className = "btn-tempo btn-pausa";
+                cronometroRodando = true;
+            }
+        }
+
+        function adicionarLancamento(event) {
+            event.preventDefault();
+
+            const tipo = document.getElementById("tipo").value;
+            const descricao = document.getElementById("descricao").value;
+            const valor = parseFloat(document.getElementById("valor").value);
+
+            // Atualiza os cálculos internos
+            if (tipo === "ganho") {
+                totalGanhos += valor;
+            } else {
+                totalGastos += valor;
+            }
+            
+            atualizarDashboard();
+
+            // Adiciona na tabela de histórico
+            const tabela = document.getElementById("lista-historico");
+            const novaLinha = document.createElement("tr");
+
+            const classeValor = tipo === "ganho" ? "ganho" : "gasto";
+            const textoTipo = tipo === "ganho" ? "Ganho" : "Gasto";
+
+            novaLinha.innerHTML = `
+                <td>${descricao}</td>
+                <td class="${classeValor}">${textoTipo}</td>
+                <td class="${classeValor}">R$ ${valor.toFixed(2).replace('.', ',')}</td>
+            `;
+
+            // Insere no topo da lista do histórico
+            tabela.insertBefore(novaLinha, tabela.firstChild);
+
+            // Limpa o formulário
+            document.getElementById("form-financeiro").reset();
+        }
+
+        function atualizarDashboard() {
+            const saldoLiquido = totalGanhos - totalGastos;
+
+            document.getElementById("txt-ganhos").innerText = `R$ ${totalGanhos.toFixed(2).replace('.', ',')}`;
+            document.getElementById("txt-gastos").innerText = `R$ ${totalGastos.toFixed(2).replace('.', ',')}`;
+            document.getElementById("txt-saldo").innerText = `R$ ${saldoLiquido.toFixed(2).replace('.', ',')}`;
+
+            // Muda a cor do texto do saldo caso esteja negativo
+            const txtSaldo = document.getElementById("txt-saldo");
+            if (saldoLiquido < 0) {
+                txtSaldo.style.color = "var(--vermelho-gasto)";
+            } else if (saldoLiquido > 0) {
+                txtSaldo.style.color = "var(--verde-ganho)";
+            } else {
+                txtSaldo.style.color = "#ffffff";
+            }
+        }
+    </script>
+</body>
+</html>
